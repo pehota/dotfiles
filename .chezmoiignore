@@ -1,6 +1,7 @@
 # Repo management files — not dotfiles
 scripts/
 assets/
+README.md
 .backup/
 migrate-to-chezmoi.plan.md
 2024-12-26.rayconfig
@@ -84,7 +85,6 @@ dot_gitconfig
 dot_gitignore
 dot_git-templates
 dot_local
-README.md
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
 run_once_after_fix-fish-function-path.sh
