@@ -23,6 +23,7 @@ __pycache__
 **/fish/conf.d/**
 **/fish/fishd.tmp*
 !**/fish/conf.d/fnm.fish
+!**/fish/conf.d/herdr-revive.fish
 plugged
 node_modules
 **/coc

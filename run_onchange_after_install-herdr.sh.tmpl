@@ -1,0 +1,90 @@
+#!/bin/bash
+# herdr-core (hc), hc-tui and herdr-revive. Missing build/download deps are installed
+# and recorded in ~/.local/state/herdr-setup/deps so scripts/herdr-uninstall.sh --deps
+# removes only what this script brought. Bumping REVIVE_TAG below re-runs and upgrades revive.
+# Installed once; update core with `hc update`.
+set -euo pipefail
+
+REVIVE_TAG=v0.3.1
+REVIVE_REPO=https://github.com/cantona/herdr-revive
+INSTALL_TUI={{ if eq .chezmoi.hostname "big-mac" }}false{{ else }}true{{ end }}
+IS_DARWIN={{ if eq .chezmoi.os "darwin" }}true{{ else }}false{{ end }}
+
+DEPS_MANIFEST="$HOME/.local/state/herdr-setup/deps"
+CARGO_CANDIDATES=("$HOME/.cargo/bin/cargo" /opt/homebrew/bin/cargo /usr/local/bin/cargo /usr/bin/cargo)
+
+record_dep() {
+    mkdir -p "$(dirname "$DEPS_MANIFEST")"
+    touch "$DEPS_MANIFEST"
+    grep -qx "$1" "$DEPS_MANIFEST" || echo "$1" >> "$DEPS_MANIFEST"
+}
+
+# Installs a package and records it. Callers check presence first.
+install_dep() {
+    local pkg=$1
+    if $IS_DARWIN; then
+        brew install "$pkg"
+    elif command -v yay >/dev/null 2>&1; then
+        yay -S --needed --noconfirm "$pkg"
+    else
+        sudo pacman -S --needed --noconfirm "$pkg"
+    fi
+    record_dep "$pkg"
+}
+
+find_cargo() {
+    local candidate
+    for candidate in "${CARGO_CANDIDATES[@]}"; do
+        if [ -x "$candidate" ]; then
+            echo "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+ensure_deps() {
+    command -v curl >/dev/null 2>&1 || install_dep curl
+    command -v git >/dev/null 2>&1 || install_dep git
+    find_cargo >/dev/null || install_dep rust
+    if command -v cc >/dev/null 2>&1; then
+        return 0
+    elif $IS_DARWIN; then
+        echo "No C compiler: install Xcode Command Line Tools (xcode-select --install)." >&2
+        exit 1
+    else
+        install_dep base-devel
+    fi
+}
+
+install_core() {
+    if [ -x "$HOME/.local/bin/hc" ]; then
+        echo "herdr-core already installed, skipping (update with: hc update)"
+        return 0
+    fi
+    curl -fsSL https://releases.herdr.dev/core/install.sh | sh
+}
+
+install_tui() {
+    if [ -x "$HOME/.local/bin/hc-tui" ]; then
+        echo "hc-tui already installed, skipping"
+        return 0
+    fi
+    # core is installed above; skip the installer's own core step
+    curl -fsSL https://followcat.github.io/hc-tui/install.sh | HC_TUI_SKIP_CORE=1 sh
+}
+
+install_revive() {
+    local bin="$HOME/.cargo/bin/herdr-revive" cargo
+    if [ -x "$bin" ] && [ "$("$bin" --version)" = "herdr-revive ${REVIVE_TAG#v}" ]; then
+        echo "herdr-revive ${REVIVE_TAG} already installed, skipping"
+        return 0
+    fi
+    cargo=$(find_cargo)
+    "$cargo" install --locked --force --git "$REVIVE_REPO" --tag "$REVIVE_TAG"
+}
+
+ensure_deps
+install_core
+$INSTALL_TUI && install_tui
+install_revive

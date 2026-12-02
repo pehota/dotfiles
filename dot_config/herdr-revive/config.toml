@@ -1,0 +1,3 @@
+auto_save = true
+auto_restore = true
+allowed_programs = ["top", "claude"]
