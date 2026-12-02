@@ -23,7 +23,7 @@ switch_tab = "prefix+shift+1..9"
 focus_agent = "prefix+alt+1..9"
 
 [ui.toast]
-delivery = "system"
+delivery = "terminal"
 
 [ui.sidebar.agents]
 rows = [
