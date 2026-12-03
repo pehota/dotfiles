@@ -70,7 +70,10 @@ ok() { echo "PASS: $host: \$1"; }
 no() { echo "FAIL: $host: \$1"; FAILS=\$((FAILS+1)); }
 present() { [ -x "\$1" ] && ok "\$2" || no "\$2"; }
 absent() { [ ! -e "\$1" ] && ok "\$2" || no "\$2"; }
+mkdir -p \$HOME/.config/fish/conf.d
+cp /work/herdr-revive.fish \$HOME/.config/fish/conf.d/herdr-revive.fish
 bash /work/install-$host.sh || no "install script exits 0"
+[ "\$(fish -l -c 'command -s herdr-revive' 2>/dev/null)" = "\$HOME/.cargo/bin/herdr-revive" ] && ok "login fish resolves herdr-revive in ~/.cargo/bin" || no "login fish resolves herdr-revive in ~/.cargo/bin"
 present \$HOME/.local/bin/hc "hc installed"
 present \$HOME/.cargo/bin/herdr-revive "herdr-revive installed"
 if [ "$host" = big-mac ]; then absent \$HOME/.local/bin/hc-tui "hc-tui not installed"; else present \$HOME/.local/bin/hc-tui "hc-tui installed"; fi
@@ -78,6 +81,12 @@ if [ "$host" = big-mac ]; then absent \$HOME/.local/bin/hc-tui "hc-tui not insta
 cp \$HOME/.local/state/herdr-setup/deps /tmp/deps.before
 bash /work/install-$host.sh >/dev/null 2>&1 && ok "second install run is idempotent" || no "second install run is idempotent"
 [ "\$(sort \$HOME/.local/state/herdr-setup/deps | uniq -d | wc -l)" = 0 ] && ok "manifest has no duplicates" || no "manifest has no duplicates"
+! grep -qx fish \$HOME/.local/state/herdr-setup/deps && ok "pre-existing fish not recorded" || no "pre-existing fish not recorded"
+mv \$HOME/.config/fish/conf.d/herdr-revive.fish /tmp/herdr-revive.fish
+err=\$(PATH="\$HOME/.cargo/bin:\$PATH" bash /work/install-$host.sh 2>&1 >/dev/null); status=\$?
+mv /tmp/herdr-revive.fish \$HOME/.config/fish/conf.d/herdr-revive.fish
+[ \$status != 0 ] && ok "install fails without the fish hook file" || no "install fails without the fish hook file"
+grep -q "chezmoi apply ~/.config/fish/conf.d/herdr-revive.fish" <<< "\$err" && ok "failure message names the fix" || no "failure message names the fix"
 if [ "$host" != big-mac ]; then
     bash /work/herdr-uninstall.sh --tui && absent \$HOME/.local/bin/hc-tui "uninstall --tui removes hc-tui" || no "uninstall --tui"
     present \$HOME/.local/bin/hc "hc kept after --tui"
@@ -108,12 +117,13 @@ run_container() {
     for host in big-mac omarchy; do
         render "$host" linux > "$WORK/install-$host.sh"
         cp "$UNINSTALL" "$WORK/herdr-uninstall.sh"
+        cp "$ROOT/dot_config/fish/conf.d/herdr-revive.fish" "$WORK/herdr-revive.fish"
         write_container_steps "$host"
         # shellcheck disable=SC2086 # platform_image is "--platform X image"
         if podman run --rm --hostname "$host" -v "$WORK:/work:ro" $platform_image bash -c '
             set -e
             sed -i "/^\[options\]/a DisableSandbox" /etc/pacman.conf  # seccomp is unusable under amd64 emulation
-            pacman -Sy --noconfirm --needed sudo >/dev/null
+            pacman -Sy --noconfirm --needed sudo fish >/dev/null  # fish pre-exists: must not be recorded as a dep
             useradd -m tester
             echo "tester ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/tester
             su tester -c "bash /work/steps.sh"

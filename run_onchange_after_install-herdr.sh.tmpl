@@ -84,7 +84,24 @@ install_revive() {
     "$cargo" install --locked --force --git "$REVIVE_REPO" --tag "$REVIVE_TAG"
 }
 
+# A login fish with a minimal PATH (not the caller's) must resolve herdr-revive, so only fish's own config
+# (conf.d/herdr-revive.fish) can put ~/.cargo/bin on PATH.
+verify_fish_path() {
+    local resolved fish_bin
+    if ! fish_bin=$(command -v fish); then
+        echo "fish is required (herdr-revive must resolve in a login fish): install fish and re-run." >&2
+        exit 1
+    fi
+    resolved=$(env PATH=/usr/bin:/bin "$fish_bin" -l -c 'command -s herdr-revive' 2>/dev/null) || resolved=""
+    if [ -z "$resolved" ]; then
+        echo "herdr-revive is not on fish PATH. Fix: chezmoi apply ~/.config/fish/conf.d/herdr-revive.fish (it must contain 'fish_add_path -g ~/.cargo/bin'), then re-run." >&2
+        exit 1
+    fi
+    echo "herdr-revive resolves in a login fish: $resolved"
+}
+
 ensure_deps
 install_core
 $INSTALL_TUI && install_tui
 install_revive
+verify_fish_path
