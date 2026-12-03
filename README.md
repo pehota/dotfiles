@@ -62,18 +62,27 @@ Scripts that run automatically:
 - Autosave and auto-restore on fish panes need a herdr-revive build that has `init fish` (not in v0.3.1; proposal: https://github.com/cantona/herdr-revive/issues/2). With v0.3.1 the hook is a silent no-op. When upstream ships it, bump `REVIVE_TAG` to a new fish-capable tag (not v0.3.1, because `--version` cannot tell builds of one version apart).
 - The install skips revive when the installed binary already reports the pinned version, so a locally built branch binary is kept.
 
+### Reinstall
+
+A fresh machine (`chezmoi init --apply`) runs the install script automatically, and so does any `chezmoi apply` after the script's content changes (e.g. a `REVIVE_TAG` bump). Chezmoi does not re-run it on the same machine just because the tools were removed. Re-run it by hand; it renders for the current host and skips whatever is already installed:
+
+```sh
+chezmoi execute-template < "$(chezmoi source-path)/run_onchange_after_install-herdr.sh.tmpl" | bash
+```
+
 ### Uninstall
 
 `scripts/herdr-uninstall.sh` is never run automatically. No flags prints usage.
 
 ```sh
+bash "$(chezmoi source-path)/scripts/herdr-uninstall.sh" --dry-run --all   # from anywhere
 scripts/herdr-uninstall.sh --dry-run --all   # show every action, change nothing
 scripts/herdr-uninstall.sh --tui             # hc-tui only
 scripts/herdr-uninstall.sh --revive --purge  # herdr-revive plus its config and state
 scripts/herdr-uninstall.sh --all --purge     # core (+ tui, revive), recorded deps, all data
 ```
 
-`--core` also removes hc-tui and herdr-revive (they need core) and stops the running hc server first; if the server cannot be stopped, the uninstall aborts before deleting anything. `--deps` removes only the packages in the deps manifest, and skips (and logs) any that another installed package still requires; the manifest is deleted afterwards. The tracked revive config, fish hook and install script return on the next `chezmoi apply`; delete them from the repo for a permanent rollback.
+`--core` also removes hc-tui and herdr-revive (they need core) and stops the running hc server first; if the server cannot be stopped, the uninstall aborts before deleting anything. `--deps` removes only the packages in the deps manifest, and skips (and logs) any that another installed package still requires; the manifest is deleted afterwards. The tracked revive config and fish hook return on the next `chezmoi apply` (the install script does not re-run; see Reinstall); delete them and the install script from the repo for a permanent rollback.
 
 Tests: `bash scripts/test-herdr-setup.sh render` (template per host, shellcheck) and `bash scripts/test-herdr-setup.sh container` (install and uninstall in Arch containers via podman, slow because revive is compiled).
 
