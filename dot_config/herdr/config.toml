@@ -41,3 +41,6 @@ rows = [
   ],
 ]
 row_gap = 1
+
+[update]
+version_check = false
