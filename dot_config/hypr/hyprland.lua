@@ -27,3 +27,8 @@ require("default.hypr.toggles")
 
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
+
+-- Window rules ported from hyprland.conf.
+o.window("^Enpass$", { tag = "+floating-window" })
+o.window("^Ferdium$", { workspace = "1 silent" })
+o.window("^kitty$", { workspace = "2 silent" })
