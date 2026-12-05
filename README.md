@@ -12,42 +12,72 @@ This will install chezmoi and apply the dotfiles in one step.
 
 ## What's included
 
-| Config                | macOS | Linux |
-| --------------------- | :---: | :---: |
-| kitty                 |   ✓   |   ✓   |
-| fish + fisher plugins |   ✓   |   ✓   |
-| neovim (LazyVim)      |   ✓   |   ✓   |
-| tmux + TPM            |   ✓   |   ✓   |
-| alacritty             |   ✓   |       |
-| zed                   |   ✓   |       |
-| karabiner-elements    |   ✓   |       |
-| raycast               |   ✓   |       |
-| hyprland              |       |   ✓   |
-| waybar                |       |   ✓   |
-| mako                  |       |   ✓   |
-| omarchy               |       |   ✓   |
+| Config                                          | macOS | Linux (omarchy) |
+| ----------------------------------------------- | :---: | :-------------: |
+| kitty                                           |   ✓   |        ✓        |
+| fish + fisher plugins                           |   ✓   |        ✓        |
+| neovim (LazyVim)                                |   ✓   |        ✓        |
+| tmux + TPM                                      |   ✓   |        ✓        |
+| zed                                             |   ✓   |                 |
+| karabiner-elements                              |   ✓   |                 |
+| hyprland (`~/.config/hypr/*.lua`)               |       |        ✓        |
+| omarchy branding and post-update hook           |       |        ✓        |
+| default terminal (`~/.config/xdg-terminals.list`) |     |        ✓        |
+| git hooks (`~/.git_templates`)                  |       |        ✓        |
+
+`2024-12-26.rayconfig` is a Raycast export: import it by hand in Raycast.
 
 ## How it works
 
-OS-specific logic is handled via chezmoi templates and `.chezmoiignore`. Package installation runs automatically on `chezmoi apply`:
+OS-specific logic is handled via chezmoi templates and `.chezmoiignore`. Patterns in `.chezmoiignore` match target names (`.config/omarchy`), not source names (`dot_config/omarchy`). Some older entries use source names and have no effect.
 
-- **macOS**: Homebrew formulas + casks
+Package lists live in `.chezmoidata/packages.yaml` and are installed by `chezmoi apply`:
+
+- **macOS**: Homebrew formulas and casks
 - **Arch Linux**: `yay` packages
+- **big-mac** (server): only `eza fnm fzf`
 
-Scripts that run automatically:
+Scripts run in this order. `before_` scripts run before any file is written, `after_` scripts after all files; within each group they run alphabetically by the name left after removing `run_`, `once_`, `onchange_`, `before_`, `after_` and `.tmpl`. Packages are a `before_` script so that every later script finds them.
 
-| Script                                            | When                                             |
-| ------------------------------------------------- | ------------------------------------------------ |
-| `run_once_before_install-homebrew.sh`             | Once, before apply (macOS only)                  |
-| `run_onchange_after_install-packages.sh.tmpl`     | When `packages.yaml` changes                     |
-| `run_onchange_after_install-fish-plugins.sh.tmpl` | When `fish_plugins` changes                      |
-| `run_onchange_after_install-herdr.sh.tmpl`        | When the script changes (e.g. revive tag bump)   |
-| `run_once_after_install-tpm.sh`                   | Once, clones TPM to `~/.config/tmux/plugins/tpm` |
-| `run_once_after_omarchy-mac-setup.sh.tmpl`        | Once, on MacBooks running omarchy (Linux only)   |
+| # | Script                                            | When                                                            |
+| - | ------------------------------------------------- | --------------------------------------------------------------- |
+| 1 | `run_once_before_install-homebrew.sh`             | Once (macOS only)                                               |
+| 2 | `run_onchange_before_install-packages.sh.tmpl`    | When the package list changes                                   |
+| 3 | `run_once_after_fix-fish-function-path.sh`        | Once                                                            |
+| 4 | `run_onchange_after_install-fish-plugins.sh.tmpl` | When `fish_plugins` or the script changes; makes fish the login shell; fails if fish is missing |
+| 5 | `run_onchange_after_install-herdr.sh.tmpl`        | When the script changes (e.g. revive tag bump)                  |
+| 6 | `run_once_after_install-tpm.sh.tmpl`              | Once, clones TPM to `~/.config/tmux/plugins/tpm`                |
+| 7 | `run_once_after_omarchy-mac-setup.sh.tmpl`        | Once, Linux on Apple hardware                                   |
+| 8 | `run_once_after_remove-unwanted-packages.sh.tmpl` | Once, Linux: removes unused omarchy packages and web app launchers |
+| 9 | `run_onchange_after_setup-linux-system.sh.tmpl`   | When the script changes, Linux except big-mac                   |
+
+Script 7 runs `sudo ~/Downloads/omarchy-mac-setup.sh`: hardware settings only (`hid_apple` options, initramfs rebuild, Fn+Backspace hwdb entry). Keyboard layout, touchpad, bindings and window rules come from `~/.config/hypr/*.lua`.
+
+Script 9 writes these files and enables (does not start) `home-lan-route`, `tailscaled` and `sshd`:
+
+| File                                             | Hardware   | Purpose                                                     |
+| ------------------------------------------------ | ---------- | ----------------------------------------------------------- |
+| `/etc/systemd/system/home-lan-route.service`     | any        | Reach `192.168.178.0/24` directly, not through Tailscale    |
+| `/etc/systemd/logind.conf.d/nosuspend.conf`      | Apple only | Ignore the lid switch                                       |
+| `/etc/modprobe.d/disable-usb-autosuspend.conf`   | Apple only | `usbcore autosuspend=-1`                                    |
+
+The omarchy hook `~/.config/omarchy/hooks/post-update` runs `chezmoi re-add` on the Hyprland and kitty configs after an omarchy update. Every path in it must be managed by chezmoi: one unmanaged path makes the whole `re-add` fail.
+
+## Restoring an omarchy MacBook (MacBookPro12,1)
+
+1. Install Omarchy 4.x and connect to the network.
+2. Run the Quick start command. Enter the sudo and `chsh` passwords when asked. If a script fails, fix the cause and run `chezmoi apply` again.
+3. Reboot. This activates the keyboard options, the `/etc` files and the enabled services.
+4. Do the manual steps. None of these are in the repo:
+   - `sudo tailscale up` to join the tailnet.
+   - To accept SSH: `omarchy-setup-security-sshd --gh-keys <github-username>` authorizes your key and opens port 22 in the firewall. Other firewall rules are not recorded here.
+   - Bar layout and widgets: `~/.config/omarchy/shell.json` (holds locations, so not in this public repo).
+   - Other private data: SSH keys, application logins, personal systemd user units and wallpapers.
+   - `wayvnc` is installed but not configured.
 
 ## herdr-core
 
-`run_onchange_after_install-herdr.sh.tmpl` installs the terminal-session stack on every host, including big-mac (which skips `run_onchange_after_install-packages.sh.tmpl`, so the script installs its own dependencies).
+`run_onchange_after_install-herdr.sh.tmpl` installs the terminal-session stack on every host, including big-mac (where the package script installs only `eza fnm fzf`, so this script installs its own dependencies).
 
 | Host                  | herdr-core (`hc`) | hc-tui | herdr-revive |
 | --------------------- | :---------------: | :----: | :----------: |
