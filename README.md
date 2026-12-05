@@ -74,7 +74,7 @@ The omarchy hook `~/.config/omarchy/hooks/post-update` runs `chezmoi re-add` on 
    - SSH port: the original machine's `sshd` listens on port **2222**, set by `Port 2222` in `/etc/ssh/sshd_config`. The repo does not restore that, and the setup command opens only port 22. To keep 2222, add the line, run `sudo systemctl restart sshd`, then `sudo ufw limit 2222/tcp`. Other firewall rules are not recorded here.
    - Bar layout and widgets: `~/.config/omarchy/shell.json` (holds locations, so not in this public repo).
    - Other private data: SSH keys, application logins, personal systemd user units and wallpapers.
-   - `wayvnc` (remote desktop): `~/.config/hypr/autostart.lua` starts it at every login on the Tailscale IP, port 5900. The repo has no wayvnc config, so on a restored machine it runs **with no authentication**: anyone who can reach that port over the tailnet controls the desktop. Authentication is set in `~/.config/wayvnc/config` (see `man wayvnc`), which is private and not in this repo.
+   - Remote desktop is Omarchy's `gliff` (preinstalled, nothing in this repo). It shows this machine's Hyprland session in a window on another Hyprland machine, over SSH, with no extra port. It needs `sshd` here (see above), a logged-in Hyprland session here, and `gliff` installed on the other machine. Connect from there with `gliff user@host`. `gliff` has no port option, so for port 2222 add a `Host` entry with `Port 2222` to the other machine's `~/.ssh/config`. Details: `/usr/share/doc/gliff/README.md`.
 
 ## herdr-core
 

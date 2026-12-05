@@ -20,7 +20,6 @@ packages:
     - herdr
     - github-cli
     - kitty
-    - wayvnc
     - tailscale
   darwin:
     formulas:
