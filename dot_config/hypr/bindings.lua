@@ -51,8 +51,8 @@ hl.unbind("SUPER + SHIFT + N")
 hl.unbind("SUPER + SHIFT + D")
 hl.unbind("SUPER + SHIFT + O")
 hl.unbind("SUPER + SHIFT + SLASH")
-o.bind("SUPER + SHIFT + F", "File manager", "uwsm-app -- nautilus --new-window")
-o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", 'uwsm-app -- nautilus --new-window "$(omarchy-cmd-terminal-cwd)"')
+o.bind("SUPER + SHIFT + F", "File manager", "uwsm-app -- folio")
+o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", 'uwsm-app -- folio "$(omarchy-cmd-terminal-cwd)"')
 o.bind("SUPER + SHIFT + B", "Browser", "omarchy-launch-browser")
 o.bind("SUPER + SHIFT + ALT + B", "Browser (private)", "omarchy-launch-browser --private")
 o.bind("SUPER + SHIFT + M", "Music", { focus = "spotify", launch = "spotify" })
@@ -63,6 +63,7 @@ o.bind("SUPER + SHIFT + SLASH", "Passwords", "uwsm-app -- enpass")
 
 -- Rebind SUPER ALT+F (was: Full width) to SUPER SHIFT+=
 hl.unbind("SUPER + ALT + F")
+hl.unbind("SUPER + SHIFT + code:21") -- same key as equal; was: expand window down
 o.bind("SUPER + SHIFT + equal", "Full width", hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Remap Ctrl+[ to Escape globally (wtype injects a clean Escape with no modifiers)
@@ -90,33 +91,40 @@ o.bind("SUPER + SHIFT + k", "Swap window up", hl.dsp.window.swap({ direction = "
 o.bind("SUPER + SHIFT + l", "Swap window right", hl.dsp.window.swap({ direction = "r" }))
 
 -- Split direction (i3: $mod+v / $mod+b)
-o.bind("SUPER + v", "Preselect split down", hl.dsp.exec_raw("layoutmsg", "preselect d"))
-o.bind("SUPER + b", "Preselect split right", hl.dsp.exec_raw("layoutmsg", "preselect r"))
+hl.unbind("SUPER + V") -- was: universal paste
+o.bind("SUPER + v", "Preselect split down", hl.dsp.layout("preselect d"))
+o.bind("SUPER + b", "Preselect split right", hl.dsp.layout("preselect r"))
 
 -- Toggle split layout (i3: $mod+e)
 o.bind("SUPER + e", "Toggle split layout", hl.dsp.layout("togglesplit"))
 
 -- Close window (i3: $mod+Shift+q, mapped to Super+q for comfort)
+hl.unbind("SUPER + Q") -- Omarchy binds close here too
 o.bind("SUPER + q", "Close window", hl.dsp.window.close())
 
 -- Workspaces 1-10 (i3 uses all 10; Omarchy default stops at 4)
 local i3_workspace_keys = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" }
 for index, key in ipairs(i3_workspace_keys) do
   local workspace = tostring(index == 10 and 10 or index)
+  local code = "code:" .. tostring(index + 9) -- Omarchy binds the same keys by keycode
+  hl.unbind("SUPER + " .. code)
+  hl.unbind("SUPER + SHIFT + " .. code)
   o.bind("SUPER + " .. key, "Switch to workspace " .. workspace, hl.dsp.focus({ workspace = workspace }))
   o.bind("SUPER + SHIFT + " .. key, "Move window to workspace " .. workspace, hl.dsp.window.move({ workspace = workspace }))
+  hl.unbind("SUPER + SHIFT + ALT + " .. code)
+  o.bind("SUPER + SHIFT + ALT + " .. key, "Move window silently to workspace " .. workspace, hl.dsp.window.move({ workspace = workspace, follow = false }))
 end
 
 -- Resize submap (i3: $mod+r -> resize mode, Escape/Enter to leave)
 hl.define_submap("resize", "reset", function()
-  hl.bind("h", hl.dsp.exec_raw("resizeactive", "-40 0"), { repeat_bind = true })
-  hl.bind("l", hl.dsp.exec_raw("resizeactive", "40 0"), { repeat_bind = true })
-  hl.bind("k", hl.dsp.exec_raw("resizeactive", "0 -40"), { repeat_bind = true })
-  hl.bind("j", hl.dsp.exec_raw("resizeactive", "0 40"), { repeat_bind = true })
-  hl.bind("left", hl.dsp.exec_raw("resizeactive", "-40 0"), { repeat_bind = true })
-  hl.bind("right", hl.dsp.exec_raw("resizeactive", "40 0"), { repeat_bind = true })
-  hl.bind("up", hl.dsp.exec_raw("resizeactive", "0 -40"), { repeat_bind = true })
-  hl.bind("down", hl.dsp.exec_raw("resizeactive", "0 40"), { repeat_bind = true })
+  hl.bind("h", hl.dsp.window.resize({ x = -40, y = 0, relative = true }), { repeating = true })
+  hl.bind("l", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
+  hl.bind("k", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
+  hl.bind("j", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
+  hl.bind("left", hl.dsp.window.resize({ x = -40, y = 0, relative = true }), { repeating = true })
+  hl.bind("right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
+  hl.bind("up", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
+  hl.bind("down", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
   hl.bind("Return", hl.dsp.submap("reset"), {})
   hl.bind("Escape", hl.dsp.submap("reset"), {})
 end)
