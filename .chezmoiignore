@@ -83,7 +83,6 @@ Downloads
 dot_bash_profile
 dot_gitconfig
 dot_gitignore
-dot_git-templates
 dot_local
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
@@ -99,6 +98,14 @@ dot_config/private_karabiner
 dot_config/tmux
 dot_config/zed
 dot_config/alacritty
+{{ end }}
+
+# Omarchy restore — not for macOS or big-mac. Target names (not source names) here.
+{{ if or (ne .chezmoi.os "linux") (eq .chezmoi.hostname "big-mac") }}
+.config/omarchy
+.config/xdg-terminals.list
+.git_templates
+setup-linux-system.sh
 {{ end }}
 
 # session-note daily launchd job: only on the machine that has the work repos folder
