@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# Re-add omarchy-managed configs to chezmoi so the source stays in sync
+chezmoi re-add \
+  ~/.config/hypr/autostart.lua \
+  ~/.config/hypr/bindings.lua \
+  ~/.config/hypr/hyprland.lua \
+  ~/.config/hypr/input.lua \
+  ~/.config/hypr/looknfeel.lua \
+  ~/.config/hypr/monitors.lua \
+  ~/.config/hypr/hyprsunset.conf \
+  ~/.config/hypr/xdph.conf \
+  ~/.config/kitty/kitty.conf
