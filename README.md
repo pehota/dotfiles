@@ -73,7 +73,34 @@ The omarchy hook `~/.config/omarchy/hooks/post-update` runs `chezmoi re-add` on 
    - SSH port: the original machine's `sshd` listens on port **2222**, set by `Port 2222` in `/etc/ssh/sshd_config`. The repo does not restore that, and the setup command opens only port 22. To keep 2222, add the line, run `sudo systemctl restart sshd`, then `sudo ufw limit 2222/tcp`. Other firewall rules are not recorded here.
    - Bar layout and widgets: `~/.config/omarchy/shell.json` (holds locations, so not in this public repo).
    - Other private data: SSH keys, application logins, personal systemd user units and wallpapers.
-   - Remote desktop is Omarchy's `gliff` (preinstalled, nothing in this repo). It shows this machine's Hyprland session in a window on another Hyprland machine, over SSH, with no extra port. It needs `sshd` here (see above), a logged-in Hyprland session here, and `gliff` installed on the other machine. Connect from there with `gliff user@host`. `gliff` has no port option, so for port 2222 add a `Host` entry with `Port 2222` to the other machine's `~/.ssh/config`. Details: `/usr/share/doc/gliff/README.md`.
+   - Remote desktop (`wayvnc`): stays off until you create its config, see below.
+
+### wayvnc
+
+`~/.config/hypr/autostart.lua` starts `wayvnc` at login on the Tailscale IP, port 5900, only if `~/.config/wayvnc/config` exists and sets `enable_auth=true`. The config and keys are private and not in this repo. Recreate them:
+
+```sh
+mkdir -p ~/.config/wayvnc && chmod 700 ~/.config/wayvnc && cd ~/.config/wayvnc
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 -sha384 -days 3650 -nodes \
+  -keyout tls_key.pem -out tls_cert.pem -subj /CN=wayvnc
+ssh-keygen -m pem -t rsa -N "" -f rsa_key.pem
+touch config && chmod 600 config tls_key.pem rsa_key.pem
+$EDITOR config
+```
+
+Contents of `config`:
+
+```ini
+use_relative_paths=true
+enable_auth=true
+username=<name>
+password=<password>
+private_key_file=tls_key.pem
+certificate_file=tls_cert.pem
+rsa_private_key_file=rsa_key.pem
+```
+
+`enable_auth=true` needs `password`, `private_key_file` and `certificate_file`; `username` and `rsa_private_key_file` are optional. A VNC client without these security types may need `relax_encryption` or `allow_broken_crypto`, which weaken the protection; read `man wayvnc` first. Log out and in to start it.
 
 ## herdr-core
 
