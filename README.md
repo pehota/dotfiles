@@ -53,7 +53,7 @@ Scripts run in this order. `before_` scripts run before any file is written, `af
 
 Script 7 runs `sudo ~/Downloads/omarchy-mac-setup.sh`: hardware settings only (`hid_apple` options, initramfs rebuild, Fn+Backspace hwdb entry). Keyboard layout, touchpad, bindings and window rules come from `~/.config/hypr/*.lua`.
 
-Script 9 writes these files and enables (does not start) `home-lan-route`, `tailscaled` and `sshd`:
+Script 9 writes these files and enables (does not start) `home-lan-route` and `tailscaled`. It does not enable `sshd`, which would accept password logins by default; see the restore steps for SSH.
 
 | File                                             | Hardware   | Purpose                                                     |
 | ------------------------------------------------ | ---------- | ----------------------------------------------------------- |
@@ -61,7 +61,7 @@ Script 9 writes these files and enables (does not start) `home-lan-route`, `tail
 | `/etc/systemd/logind.conf.d/nosuspend.conf`      | Apple only | Ignore the lid switch                                       |
 | `/etc/modprobe.d/disable-usb-autosuspend.conf`   | Apple only | `usbcore autosuspend=-1`                                    |
 
-The omarchy hook `~/.config/omarchy/hooks/post-update` runs `chezmoi re-add` on the Hyprland and kitty configs after an omarchy update. Every path in it must be managed by chezmoi: one unmanaged path makes the whole `re-add` fail.
+The omarchy hook `~/.config/omarchy/hooks/post-update` runs `chezmoi re-add` on the Hyprland configs after an omarchy update. It also lists `kitty.conf`, but that is not synced: its source is a template, which `re-add` skips, so copy kitty changes into `dot_config/kitty/kitty.conf.tmpl` by hand. Every path in it must be managed by chezmoi: one unmanaged path makes the whole `re-add` fail.
 
 ## Restoring an omarchy MacBook (MacBookPro12,1)
 
@@ -69,11 +69,12 @@ The omarchy hook `~/.config/omarchy/hooks/post-update` runs `chezmoi re-add` on 
 2. Run the Quick start command. Enter the sudo and `chsh` passwords when asked. If a script fails, fix the cause and run `chezmoi apply` again.
 3. Reboot. This activates the keyboard options, the `/etc` files and the enabled services.
 4. Do the manual steps. None of these are in the repo:
-   - `sudo tailscale up` to join the tailnet.
-   - To accept SSH: `omarchy-setup-security-sshd --gh-keys <github-username>` authorizes your key and opens port 22 in the firewall. Other firewall rules are not recorded here.
+   - `sudo tailscale up --ssh --accept-routes --operator=$USER` joins the tailnet, turns on Tailscale SSH, accepts subnet routes and lets your user run `tailscale` without sudo.
+   - For OpenSSH: `omarchy-setup-security-sshd --gh-keys <github-username>`. It installs `openssh`, authorizes the keys of that GitHub account, turns off password and keyboard-interactive logins, enables and starts (or reloads) `sshd`, and, if `ufw` is installed, opens port 22 with rate limiting.
+   - SSH port: the original machine's `sshd` listens on port **2222**, set by `Port 2222` in `/etc/ssh/sshd_config`. The repo does not restore that, and the setup command opens only port 22. To keep 2222, add the line, run `sudo systemctl restart sshd`, then `sudo ufw limit 2222/tcp`. Other firewall rules are not recorded here.
    - Bar layout and widgets: `~/.config/omarchy/shell.json` (holds locations, so not in this public repo).
    - Other private data: SSH keys, application logins, personal systemd user units and wallpapers.
-   - `wayvnc` is installed but not configured.
+   - `wayvnc` (remote desktop): `~/.config/hypr/autostart.lua` starts it at every login on the Tailscale IP, port 5900. The repo has no wayvnc config, so on a restored machine it runs **with no authentication**: anyone who can reach that port over the tailnet controls the desktop. Authentication is set in `~/.config/wayvnc/config` (see `man wayvnc`), which is private and not in this repo.
 
 ## herdr-core
 
