@@ -59,7 +59,6 @@ Script 9 writes these files and enables (does not start) `home-lan-route` and `t
 | ------------------------------------------------ | ---------- | ----------------------------------------------------------- |
 | `/etc/systemd/system/home-lan-route.service`     | any        | Reach `192.168.178.0/24` directly, not through Tailscale    |
 | `/etc/systemd/logind.conf.d/nosuspend.conf`      | Apple only | Ignore the lid switch                                       |
-| `/etc/modprobe.d/disable-usb-autosuspend.conf`   | Apple only | `usbcore autosuspend=-1`                                    |
 
 The omarchy hook `~/.config/omarchy/hooks/post-update` runs `chezmoi re-add` on the Hyprland configs after an omarchy update. It also lists `kitty.conf`, but that is not synced: its source is a template, which `re-add` skips, so copy kitty changes into `dot_config/kitty/kitty.conf.tmpl` by hand. Every path in it must be managed by chezmoi: one unmanaged path makes the whole `re-add` fail.
 

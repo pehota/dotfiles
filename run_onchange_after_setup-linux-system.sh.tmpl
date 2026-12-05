@@ -31,11 +31,6 @@ HandleLidSwitch=ignore
 HandleLidSwitchExternalPower=ignore
 HandleLidSwitchDocked=ignore
 CONF
-
-# MacBook only: no USB autosuspend.
-sudo tee /etc/modprobe.d/disable-usb-autosuspend.conf >/dev/null <<'CONF'
-options usbcore autosuspend=-1
-CONF
 {{ end }}
 sudo systemctl daemon-reload
 sudo systemctl enable home-lan-route.service tailscaled.service
