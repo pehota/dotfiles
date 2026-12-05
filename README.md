@@ -29,7 +29,7 @@ This will install chezmoi and apply the dotfiles in one step.
 
 ## How it works
 
-OS-specific logic is handled via chezmoi templates and `.chezmoiignore`. Patterns in `.chezmoiignore` match target names (`.config/omarchy`), not source names (`dot_config/omarchy`). Some older entries use source names and have no effect.
+OS-specific logic is handled via chezmoi templates and `.chezmoiignore`. Patterns in `.chezmoiignore` match target names (`.config/omarchy`), not source names (`dot_config/omarchy`).
 
 Package lists live in `.chezmoidata/packages.yaml` and are installed by `chezmoi apply`:
 

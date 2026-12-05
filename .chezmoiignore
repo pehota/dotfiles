@@ -1,3 +1,5 @@
+# Patterns match target names (.config/hypr, install-tpm.sh), not source names
+
 # Repo management files — not dotfiles
 scripts/
 assets/
@@ -7,72 +9,71 @@ migrate-to-chezmoi.plan.md
 2024-12-26.rayconfig
 
 # tmux — plugins installed by run_once_after_install-tpm.sh
-dot_tmux/plugins/
+.tmux/plugins/
 
 # nvim — only manage custom lua files; everything else is LazyVim boilerplate
-dot_config/nvim/dot_git/
-dot_config/nvim/init.lua
-dot_config/nvim/lazy-lock.json
-dot_config/nvim/lazyvim.json
-dot_config/nvim/dot_gitignore
-dot_config/nvim/dot_neoconf.json
-dot_config/nvim/stylua.toml
-dot_config/nvim/LICENSE
-dot_config/nvim/README.md
-dot_config/nvim/spell/
-dot_config/nvim/lua/plugins/example.lua
+.config/nvim/.git/
+.config/nvim/init.lua
+.config/nvim/lazy-lock.json
+.config/nvim/lazyvim.json
+.config/nvim/.gitignore
+.config/nvim/.neoconf.json
+.config/nvim/stylua.toml
+.config/nvim/LICENSE
+.config/nvim/README.md
+.config/nvim/spell/
+.config/nvim/lua/plugins/example.lua
 
 # nvim — omarchy-managed, not ours to track
-dot_config/nvim/lua/plugins/all-themes.lua
-dot_config/nvim/lua/plugins/omarchy-theme-hotreload.lua
-dot_config/nvim/lua/plugins/theme.lua
+.config/nvim/lua/plugins/all-themes.lua
+.config/nvim/lua/plugins/omarchy-theme-hotreload.lua
+.config/nvim/lua/plugins/theme.lua
 
 # fish — plugin-generated files (managed by fisher, not by us)
-dot_config/fish/fish_variables
-dot_config/fish/fishd.tmp.*
-dot_config/fish/empty_fish_variables*
-dot_config/fish/completions/symlink_docker.fish
-dot_config/fish/completions/symlink_kubectl.fish
-dot_config/fish/conf.d/fish_frozen_theme.fish
-dot_config/fish/conf.d/fish-ssh-agent.fish
-dot_config/fish/conf.d/fnm.fish
-dot_config/fish/conf.d/fzf.fish
-dot_config/fish/conf.d/pisces.fish
-dot_config/fish/conf.d/z.fish
-dot_config/fish/functions/__bass.py
-dot_config/fish/functions/__fzf_*.fish
-dot_config/fish/functions/__fzfcmd.fish
-dot_config/fish/functions/__ssh_agent_*.fish
-dot_config/fish/functions/__z*.fish
-dot_config/fish/functions/_pisces_*.fish
-dot_config/fish/functions/bass.fish
-dot_config/fish/functions/fenv.fish
-dot_config/fish/functions/fenv.main.fish
-dot_config/fish/functions/fisher.fish
-dot_config/fish/themes/
+.config/fish/fish_variables
+.config/fish/fishd.tmp.*
+.config/fish/completions/docker.fish
+.config/fish/completions/kubectl.fish
+.config/fish/conf.d/fish_frozen_theme.fish
+.config/fish/conf.d/fish-ssh-agent.fish
+.config/fish/conf.d/fnm.fish
+.config/fish/conf.d/fzf.fish
+.config/fish/conf.d/pisces.fish
+.config/fish/conf.d/z.fish
+.config/fish/functions/__bass.py
+.config/fish/functions/__fzf_*.fish
+.config/fish/functions/__fzfcmd.fish
+.config/fish/functions/__ssh_agent_*.fish
+.config/fish/functions/__z*.fish
+.config/fish/functions/_pisces_*.fish
+.config/fish/functions/bass.fish
+.config/fish/functions/fenv.fish
+.config/fish/functions/fenv.main.fish
+.config/fish/functions/fisher.fish
+.config/fish/themes/
 
 # karabiner — auto-generated backups
-dot_config/private_karabiner/private_automatic_backups/
+.config/karabiner/automatic_backups/
 
 # zed — backup file
-dot_config/zed/private_settings_backup.json
+.config/zed/settings_backup.json
 
 # Linux-only
 {{ if ne .chezmoi.os "linux" }}
-dot_config/hypr
-dot_config/waybar
-dot_config/mako
-dot_config/omarchy
+.config/hypr
+.config/waybar
+.config/mako
+.config/omarchy
 Downloads
-run_once_after_omarchy-mac-setup.sh.tmpl
+omarchy-mac-setup.sh
 {{ end }}
 
 # macOS-only
 {{ if ne .chezmoi.os "darwin" }}
-dot_config/alacritty
-dot_config/private_karabiner
-dot_config/zed
-run_once_before_install-homebrew.sh
+.config/alacritty
+.config/karabiner
+.config/zed
+install-homebrew.sh
 {{ end }}
 
 # big-mac (arch remote) — only fish, herdr, nvim, claude/MY_RULES.md, ccstatusline
@@ -80,27 +81,26 @@ run_once_before_install-homebrew.sh
 2024-12-26.rayconfig
 assets
 Downloads
-dot_bash_profile
-dot_gitconfig
-dot_gitignore
-dot_local
+.bash_profile
+.gitconfig
+.gitignore
+.local
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
-run_once_after_fix-fish-function-path.sh
-run_once_after_omarchy-mac-setup.sh.tmpl
-run_once_after_remove-unwanted-packages.sh.tmpl
-run_once_before_install-homebrew.sh
-run_onchange_before_install-packages.sh.tmpl
-dot_config/hypr
-dot_config/kitty
-dot_config/omarchy
-dot_config/private_karabiner
-dot_config/tmux
-dot_config/zed
-dot_config/alacritty
+fix-fish-function-path.sh
+omarchy-mac-setup.sh
+remove-unwanted-packages.sh
+install-homebrew.sh
+.config/hypr
+.config/kitty
+.config/omarchy
+.config/karabiner
+.config/tmux
+.config/zed
+.config/alacritty
 {{ end }}
 
-# Omarchy restore — not for macOS or big-mac. Target names (not source names) here.
+# Omarchy restore — not for macOS or big-mac
 {{ if or (ne .chezmoi.os "linux") (eq .chezmoi.hostname "big-mac") }}
 .config/omarchy
 .config/xdg-terminals.list
