@@ -19,6 +19,9 @@ packages:
     - wlsunset
     - herdr
     - github-cli
+    - kitty
+    - wayvnc
+    - tailscale
   darwin:
     formulas:
       - chezmoi

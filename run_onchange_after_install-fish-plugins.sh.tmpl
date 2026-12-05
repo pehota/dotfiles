@@ -1,10 +1,14 @@
 #!/bin/sh
 # hash: {{ include "dot_config/fish/fish_plugins" | sha256sum }}
 
+if ! FISH_PATH="$(command -v fish)"; then
+  echo "fish is not installed or not on PATH: install it and run 'chezmoi apply' again." >&2
+  exit 1
+fi
+
 fish -c "functions -q fisher || curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher"
 fish -c "fisher update"
 
-FISH_PATH="$(command -v fish)"
 if [ "$SHELL" != "$FISH_PATH" ]; then
   grep -qF "$FISH_PATH" /etc/shells || echo "$FISH_PATH" | sudo tee -a /etc/shells
   chsh -s "$FISH_PATH"

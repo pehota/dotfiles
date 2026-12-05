@@ -91,7 +91,7 @@ run_once_after_fix-fish-function-path.sh
 run_once_after_omarchy-mac-setup.sh.tmpl
 run_once_after_remove-unwanted-packages.sh.tmpl
 run_once_before_install-homebrew.sh
-run_onchange_after_install-packages.sh.tmpl
+run_onchange_before_install-packages.sh.tmpl
 dot_config/hypr
 dot_config/kitty
 dot_config/omarchy
