@@ -1,0 +1,42 @@
+#!/bin/bash
+# System files under /etc and system services for the omarchy machine.
+{{ if or (ne .chezmoi.os "linux") (eq .chezmoi.hostname "big-mac") -}}
+exit 0
+{{ else -}}
+set -euo pipefail
+
+# Reach the home LAN directly, not through a Tailscale subnet route.
+sudo tee /etc/systemd/system/home-lan-route.service >/dev/null <<'UNIT'
+[Unit]
+Description=Prefer direct LAN route to home network over Tailscale subnet routes
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ip rule add to 192.168.178.0/24 lookup main pref 4999
+RemainAfterExit=yes
+ExecStartPre=-/usr/bin/ip rule del to 192.168.178.0/24 lookup main pref 4999
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+{{ $vendor := trimAll "\n" (output "cat" "/sys/class/dmi/id/sys_vendor") -}}
+{{ if eq $vendor "Apple Inc." }}
+# MacBook only: keep running with the lid closed.
+sudo mkdir -p /etc/systemd/logind.conf.d
+sudo tee /etc/systemd/logind.conf.d/nosuspend.conf >/dev/null <<'CONF'
+[Login]
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore
+CONF
+
+# MacBook only: no USB autosuspend.
+sudo tee /etc/modprobe.d/disable-usb-autosuspend.conf >/dev/null <<'CONF'
+options usbcore autosuspend=-1
+CONF
+{{ end }}
+sudo systemctl daemon-reload
+sudo systemctl enable home-lan-route.service tailscaled.service sshd.service
+{{ end -}}
