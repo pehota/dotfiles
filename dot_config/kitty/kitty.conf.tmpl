@@ -406,7 +406,17 @@ include ./gruvbox-dark.conf
 #: content of windows, etc. Note that this even works over ssh
 #: connections.
 
-# startup_session none
+# 1. Auto-save and restore tabs, layouts, directories & scrollback on logout/reboot
+restore_session_after_logout yes
+
+# 2. Auto-load your saved session (including running apps) when opening Kitty normally
+startup_session ~/.config/kitty/last-session.kitty-session
+
+# 3. Press Ctrl+Shift+S to snapshot your current tabs, layouts & running apps
+map ctrl+shift+s save_as_session --use-foreground-process --save-only ~/.config/kitty/last-session.kitty-session
+
+# 4. Press Ctrl+Shift+Q to save your running apps and quit Kitty in one step
+map ctrl+shift+q combine : save_as_session --use-foreground-process --save-only ~/.config/kitty/last-session.kitty-session : quit
 
 #: Path to a session file to use for all kitty instances. Can be
 #: overridden by using the kitty --session command line option for
