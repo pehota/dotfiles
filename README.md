@@ -117,7 +117,7 @@ Tests: `bash scripts/test-herdr-setup.sh render` (template per host, shellcheck)
 
 ## Claude Code
 
-`~/.claude` holds the profile (`ME.md`) and the Pax rules (`ME_PAX.md`). The Claude Code rules and the writing voice live in the brain repo (`~/.brain/rules/`, `~/.brain/guidelines/voice.md`), not here.
+The Claude Code rules, profile and writing voice live in the brain repo (`~/.brain/rules/`, `~/.brain/guidelines/voice.md`), not here.
 
 The prompt nudges come from the `nudges` plugin in [pehota-plugins](https://github.com/pehota/claude-plugins), not from this repo. Install once per machine:
 
