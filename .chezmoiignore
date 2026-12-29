@@ -76,7 +76,7 @@ omarchy-mac-setup.sh
 install-homebrew.sh
 {{ end }}
 
-# big-mac (arch remote) — only fish, herdr, nvim, claude/MY_RULES.md, ccstatusline
+# big-mac (arch remote) — only fish, herdr, nvim, claude, ccstatusline
 {{ if eq .chezmoi.hostname "big-mac" }}
 2024-12-26.rayconfig
 assets

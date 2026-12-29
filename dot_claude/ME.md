@@ -46,4 +46,4 @@ Tailscale; often remote over SSH or phone. Context:
 
 Anything posted or sent in my name follows:
 
-@ME_VOICE.md
+`~/.brain/guidelines/voice.md`
